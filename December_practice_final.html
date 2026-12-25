@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luke's Grade 2 Final Exam Practice | Chingshin Academy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Custom Claymorphism & Glassmorphism Playful Styles */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 35%, #fef3c7 75%, #fce7f3 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .clay-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 12px 28px -8px rgba(59, 130, 246, 0.14),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.04),
+        inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 1.5rem;
+    }
+    .clay-btn {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.12);
+    }
+    .clay-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.12);
+    }
+    .clay-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #1d4ed8;
+    }
+    /* 3D Flashcard Flip */
+    .perspective {
+      perspective: 1200px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    /* Timer bar animation */
+    @keyframes shrinkBar {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    .timer-running {
+      animation: shrinkBar 2s linear forwards;
+    }
+    /* Fade in panels */
+    .panel {
+      display: none;
+      animation: fadeSlide 0.3s ease;
+    }
+    .panel.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Smooth scrollbar hide for nav */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Persistent Top Header & Score Bar -->
+  <header class="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+    <div class="max-w-5xl mx-auto clay-card px-4 py-3 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl shadow-md">
+          🚀
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-blue-900 leading-tight">Luke's Final Exam Practice</h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-semibold">Chingshin Academy • Grade 2 • Modules 3–4 (Excl. M4W3)</p>
+        </div>
+      </div>
+
+      <!-- Score & Streak Badges -->
+      <div class="flex items-center gap-2 sm:gap-3 text-sm font-bold">
+        <div class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
+          <span>⭐</span> <span id="global-score">0</span> pts
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1.5">
+          <span>🔥</span> <span id="global-streak">0</span> streak
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-sky-100 text-sky-800 border border-sky-200 hidden sm:flex items-center gap-1.5">
+          <span>📅</span> Finals: 12/29 • 1/5 • 1/6
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1 justify-start sm:justify-center">
+      <button onclick="switchTab('grammar', this)" class="tab-btn clay-btn active whitespace-nowrap px-4 py-2.5 rounded-2xl bg-white text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2">
+        <span>🧩</span> Grammar Lab
+      </button>
+      <button onclick="switchTab('vocab', this)" class="tab-btn clay-btn whitespace-nowrap px-4 py-2.5 rounded-2xl bg-white text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2">
+        <span>🗂️</span> Vocab Flashcards
+      </button>
+      <button onclick="switchTab('spelling', this)" class="tab-btn clay-btn whitespace-nowrap px-4 py-2.5 rounded-2xl bg-white text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2">
+        <span>⚡</span> 2s Spelling Game
+      </button>
+      <button onclick="switchTab('speaking', this)" class="tab-btn clay-btn whitespace-nowrap px-4 py-2.5 rounded-2xl bg-white text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2">
+        <span>🎤</span> Speaking Guide
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 mt-5">
+
+    <!-- ==================== TAB 1: GRAMMAR LAB ==================== -->
+    <section id="panel-grammar" class="panel active space-y-6">
+      <!-- Mini-Lessons Accordion / Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="clay-card p-5 border-t-4 border-t-blue-500">
+          <h2 class="text-lg font-bold text-blue-800 mb-2">1. This / That / These / Those</h2>
+          <div class="space-y-2 text-sm font-semibold text-slate-700">
+            <div class="p-2 rounded-xl bg-blue-50 flex items-center justify-between gap-2">
+              <span><strong>This is</strong> (1, near)</span>
+              <svg viewBox="0 0 120 34" class="w-24 h-7 rounded-lg bg-white border border-blue-200 p-0.5 shrink-0">
+                <path d="M8,20 L24,20 C27,20 27,15 24,15 L18,15 L18,12 C18,10 15,10 15,12 L15,15 L8,15 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                <line x1="28" y1="17" x2="46" y2="17" stroke="#2563eb" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="58" cy="17" r="7.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div class="p-2 rounded-xl bg-indigo-50 flex items-center justify-between gap-2">
+              <span><strong>That is</strong> (1, far)</span>
+              <svg viewBox="0 0 120 34" class="w-24 h-7 rounded-lg bg-white border border-indigo-200 p-0.5 shrink-0">
+                <path d="M8,20 L24,20 C27,20 27,15 24,15 L18,15 L18,12 C18,10 15,10 15,12 L15,15 L8,15 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                <line x1="28" y1="17" x2="88" y2="17" stroke="#4f46e5" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="102" cy="17" r="7.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div class="p-2 rounded-xl bg-sky-50 flex items-center justify-between gap-2">
+              <span><strong>These are</strong> (2+, near)</span>
+              <svg viewBox="0 0 120 34" class="w-24 h-7 rounded-lg bg-white border border-sky-200 p-0.5 shrink-0">
+                <path d="M8,20 L24,20 C27,20 27,15 24,15 L18,15 L18,12 C18,10 15,10 15,12 L15,15 L8,15 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                <line x1="28" y1="17" x2="42" y2="17" stroke="#0284c7" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="52" cy="17" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+                <circle cx="68" cy="17" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div class="p-2 rounded-xl bg-violet-50 flex items-center justify-between gap-2">
+              <span><strong>Those are</strong> (2+, far)</span>
+              <svg viewBox="0 0 120 34" class="w-24 h-7 rounded-lg bg-white border border-violet-200 p-0.5 shrink-0">
+                <path d="M8,20 L24,20 C27,20 27,15 24,15 L18,15 L18,12 C18,10 15,10 15,12 L15,15 L8,15 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+                <line x1="28" y1="17" x2="78" y2="17" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2"/>
+                <circle cx="90" cy="17" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+                <circle cx="106" cy="17" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+              </svg>
+            </div>
+          </div>
+          <p class="mt-3 text-xs text-blue-700 bg-blue-100/70 p-2 rounded-lg font-bold">
+            Questions: "<strong>Is</strong> this/that...?" (1) vs. "<strong>Are</strong> these/those...?" (2+)
+          </p>
+        </div>
+
+        <div class="clay-card p-5 border-t-4 border-t-emerald-500">
+          <h2 class="text-lg font-bold text-emerald-800 mb-2">2. Possessives (Belonging)</h2>
+          <div class="grid grid-cols-2 gap-1.5 text-xs sm:text-sm font-bold text-slate-700">
+            <div class="bg-emerald-50 p-1.5 rounded-lg">I → <span class="text-emerald-700">my</span></div>
+            <div class="bg-emerald-50 p-1.5 rounded-lg">you → <span class="text-emerald-700">your</span></div>
+            <div class="bg-emerald-50 p-1.5 rounded-lg">he → <span class="text-emerald-700">his</span></div>
+            <div class="bg-emerald-50 p-1.5 rounded-lg">she → <span class="text-emerald-700">her</span></div>
+            <div class="bg-emerald-50 p-1.5 rounded-lg">it → <span class="text-emerald-700">its</span></div>
+            <div class="bg-emerald-50 p-1.5 rounded-lg">we → <span class="text-emerald-700">our</span></div>
+            <div class="bg-emerald-50 p-1.5 rounded-lg col-span-2 text-center">they → <span class="text-emerald-700">their</span></div>
+          </div>
+          <p class="mt-3 text-xs text-emerald-800 bg-emerald-100/70 p-2 rounded-lg font-bold">
+            Names/Nouns: add <strong>'s</strong> → Tom<strong>'s</strong> cats, the dog<strong>'s</strong> ball, the snowmen<strong>'s</strong> hats!
+          </p>
+        </div>
+
+        <div class="clay-card p-5 border-t-4 border-t-amber-500">
+          <h2 class="text-lg font-bold text-amber-800 mb-2">3. Comparatives (-er / -ier)</h2>
+          <ul class="space-y-1.5 text-sm font-semibold text-slate-700">
+            <li class="bg-amber-50 p-1.5 rounded-lg"><strong>+ er:</strong> long → <span class="text-amber-700">longer than</span></li>
+            <li class="bg-amber-50 p-1.5 rounded-lg"><strong>CVC double:</strong> hot → <span class="text-amber-700">hotter than</span>, big → <span class="text-amber-700">bigger than</span></li>
+            <li class="bg-amber-50 p-1.5 rounded-lg"><strong>y → ier:</strong> happy → <span class="text-amber-700">happier than</span>, funny → <span class="text-amber-700">funnier than</span></li>
+            <li class="bg-amber-50 p-1.5 rounded-lg"><strong>Long word:</strong> <span class="text-amber-700">more</span> interesting <span class="text-amber-700">than</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Grammar Filter Bar -->
+      <div class="clay-card p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Interactive Grammar Quiz</h2>
+            <p class="text-sm text-slate-500 font-semibold">Pick a topic or practice everything! Earn +10 pts for each correct answer.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filterGrammar('all', this)" class="g-filter clay-btn px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">All</button>
+            <button onclick="filterGrammar('demo', this)" class="g-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">This/That/Possessives</button>
+            <button onclick="filterGrammar('questions', this)" class="g-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Is/Are Questions</button>
+            <button onclick="filterGrammar('comp', this)" class="g-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Comparatives</button>
+          </div>
+        </div>
+
+        <div id="grammar-questions" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Injected by JS -->
+        </div>
+
+        <div class="mt-5 text-center">
+          <button onclick="resetGrammarQuiz()" class="clay-btn px-5 py-2.5 rounded-2xl bg-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-300">
+            🔄 Reset Grammar Quiz
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOCABULARY FLASHCARDS ==================== -->
+    <section id="panel-vocab" class="panel space-y-5">
+      <div class="clay-card p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-blue-900">Vocabulary Flashcards (Weeks 12–17)</h2>
+            <p class="text-sm text-slate-500 font-semibold">Tap the card to flip for Traditional Chinese (繁體中文) & example sentence!</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="vocab-week-filters">
+            <button onclick="setVocabWeek('all', this)" class="v-filter clay-btn px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">All</button>
+            <button onclick="setVocabWeek('12', this)" class="v-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W12</button>
+            <button onclick="setVocabWeek('13-14', this)" class="v-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W13–14</button>
+            <button onclick="setVocabWeek('15', this)" class="v-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W15</button>
+            <button onclick="setVocabWeek('16', this)" class="v-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W16</button>
+            <button onclick="setVocabWeek('17', this)" class="v-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W17</button>
+          </div>
+        </div>
+
+        <!-- Flashcard Stage -->
+        <div class="max-w-lg mx-auto">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2 px-1">
+            <span id="vocab-week-badge" class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">Week 12</span>
+            <span id="vocab-counter">1 / 65</span>
+          </div>
+          <div id="flashcard" class="perspective w-full h-96 sm:h-[26rem] cursor-pointer" onclick="flipCard()">
+            <div class="flip-inner">
+              <!-- FRONT -->
+              <div class="flip-front rounded-3xl bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 p-5 sm:p-6 flex flex-col items-center justify-between text-white shadow-xl border-4 border-white/80">
+                <!-- Vector Art Container (replaces emoji) -->
+                <div id="fc-svg-box" class="w-48 h-36 sm:w-56 sm:h-40 rounded-2xl bg-white/95 shadow-lg border-2 border-white flex items-center justify-center p-2 overflow-hidden"></div>
+                <h3 id="fc-word" class="text-4xl sm:text-5xl font-bold tracking-wide text-center drop-shadow-sm">belongs</h3>
+                <p class="text-xs sm:text-sm font-bold uppercase tracking-widest bg-white/20 px-4 py-1.5 rounded-full">
+                  Tap to flip
+                </p>
+              </div>
+              <!-- BACK -->
+              <div class="flip-back rounded-3xl bg-white p-6 flex flex-col items-center justify-center text-center shadow-xl border-4 border-indigo-200">
+                <span id="fc-pos" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">verb (base: belong)</span>
+                <h3 id="fc-word-back" class="text-2xl font-bold text-indigo-900">belongs</h3>
+                <div id="fc-zh" class="text-3xl sm:text-4xl font-extrabold text-rose-600 my-3">屬於</div>
+                <div class="w-full bg-sky-50 border-2 border-sky-100 rounded-2xl p-4 mt-2">
+                  <p class="text-xs font-bold text-sky-600 uppercase mb-1">Example Sentence</p>
+                  <p id="fc-sentence" class="text-base sm:text-lg font-bold text-slate-700 leading-snug">
+                    This blue backpack belongs to Luke.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex items-center justify-center gap-3 mt-5">
+            <button onclick="prevCard()" class="clay-btn px-5 py-3 rounded-2xl bg-white text-slate-700 font-bold flex items-center gap-1 border border-slate-200">
+              ⬅️ Prev
+            </button>
+            <button onclick="speakCurrentWord()" class="clay-btn px-4 py-3 rounded-2xl bg-amber-400 text-amber-950 font-bold" title="Listen">
+              🔊
+            </button>
+            <button onclick="shuffleVocab()" class="clay-btn px-4 py-3 rounded-2xl bg-purple-100 text-purple-800 font-bold border border-purple-200" title="Shuffle">
+              🔀 Shuffle
+            </button>
+            <button onclick="nextCard()" class="clay-btn px-5 py-3 rounded-2xl bg-blue-600 text-white font-bold flex items-center gap-1">
+              Next ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 2-SECOND SPELLING GAME ==================== -->
+    <section id="panel-spelling" class="panel space-y-5">
+      <div class="clay-card p-5 sm:p-8 max-w-2xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm mb-3">
+          ⚡ 2-Second Flash-Memory Challenge
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Spelling Memory Game</h2>
+        <p class="text-sm text-slate-500 font-semibold mt-1 mb-4">
+          Watch the word for <strong>2 seconds</strong>, then type it from memory!
+        </p>
+
+        <!-- Week Filter for Spelling -->
+        <div class="flex flex-wrap justify-center gap-1.5 mb-5">
+          <button onclick="setSpellingWeek('all', this)" class="s-filter clay-btn px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold">All (40)</button>
+          <button onclick="setSpellingWeek('12', this)" class="s-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W12</button>
+          <button onclick="setSpellingWeek('13-14', this)" class="s-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W13–14</button>
+          <button onclick="setSpellingWeek('15', this)" class="s-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W15</button>
+          <button onclick="setSpellingWeek('16', this)" class="s-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W16</button>
+          <button onclick="setSpellingWeek('17', this)" class="s-filter clay-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">W17</button>
+        </div>
+
+        <!-- Word Display Box -->
+        <div class="relative rounded-3xl bg-slate-900 text-white p-8 sm:p-10 mb-5 overflow-hidden shadow-inner min-h-[150px] flex flex-col items-center justify-center">
+          <div id="spell-display" class="text-4xl sm:text-5xl font-bold tracking-widest text-yellow-300">
+            Ready?
+          </div>
+          <p id="spell-sub" class="text-xs text-slate-400 mt-2 font-semibold">Click "Start Word" to flash for 2 seconds</p>
+          <!-- Progress Bar -->
+          <div class="absolute bottom-0 left-0 right-0 h-2.5 bg-slate-700">
+            <div id="spell-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 w-0"></div>
+          </div>
+        </div>
+
+        <!-- Typing Form -->
+        <form onsubmit="checkSpelling(event)" class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+          <input
+            id="spell-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            disabled
+            placeholder="Type the word here..."
+            class="w-full sm:w-72 px-5 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-blue-500 focus:outline-none text-xl font-bold text-center bg-slate-50 disabled:opacity-50"
+          />
+          <button
+            id="spell-submit-btn"
+            type="submit"
+            disabled
+            class="clay-btn w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-lg disabled:opacity-40"
+          >
+            Check ✅
+          </button>
+        </form>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mt-5">
+          <button onclick="startSpellingWord()" class="clay-btn px-5 py-2.5 rounded-2xl bg-blue-600 text-white font-bold text-sm">
+            ▶️ Start / Next Word
+          </button>
+          <button onclick="replayFlash()" id="spell-replay-btn" disabled class="clay-btn px-5 py-2.5 rounded-2xl bg-amber-400 text-amber-950 font-bold text-sm disabled:opacity-40">
+            👀 Flash Again (2s)
+          </button>
+          <button onclick="speakSpellingWord()" id="spell-listen-btn" disabled class="clay-btn px-4 py-2.5 rounded-2xl bg-purple-100 text-purple-800 font-bold text-sm disabled:opacity-40">
+            🔊 Listen
+          </button>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="spell-feedback" class="mt-5 min-h-[48px] flex items-center justify-center"></div>
+
+        <!-- Stats -->
+        <div class="mt-4 pt-4 border-t border-slate-200 flex justify-center gap-6 text-sm font-bold text-slate-600">
+          <span>Correct: <strong id="spell-correct" class="text-emerald-600">0</strong></span>
+          <span>Tried: <strong id="spell-tried" class="text-blue-600">0</strong></span>
+          <span>Word Week: <strong id="spell-word-week" class="text-purple-600">-</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SPEAKING EVALUATION GUIDE ==================== -->
+    <section id="panel-speaking" class="panel space-y-6">
+      <!-- Expectations Banner -->
+      <div class="clay-card p-5 sm:p-6 bg-gradient-to-r from-indigo-500 to-blue-600 text-white border-none">
+        <h2 class="text-xl sm:text-2xl font-bold mb-2">🎤 Speaking Evaluation Review Guide (Tue, 1/5)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3 text-sm font-semibold">
+          <div class="bg-white/15 backdrop-blur rounded-2xl p-3.5">
+            <div class="text-yellow-300 font-bold mb-1">1. Story Elements</div>
+            Identify title, author, characters, setting, problem & solution, point of view, text evidence, and visuals.
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-2xl p-3.5">
+            <div class="text-yellow-300 font-bold mb-1">2. Complete Sentences</div>
+            Always answer in full sentences! Never just give one-word answers.
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-2xl p-3.5">
+            <div class="text-yellow-300 font-bold mb-1">3. Clear Voice & Opinions</div>
+            Use clear pronunciation and give the correct number of examples when asked.
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 1: RCQT Questions -->
+      <div class="clay-card p-5 sm:p-6">
+        <h3 class="text-xl font-bold text-blue-900 mb-1">Part 1: RCQT Questions (Modules 3 & 4, Weeks 1–2)</h3>
+        <p class="text-sm text-slate-500 font-semibold mb-4">Tap any question to reveal a helpful sentence starter & sample answer!</p>
+        <div id="rcqt-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Anchor Charts Quick Reference -->
+      <div class="clay-card p-5 sm:p-6">
+        <h3 class="text-xl font-bold text-purple-900 mb-3">📚 Anchor Charts Quick Reference</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm font-semibold">
+          <div class="p-4 rounded-2xl bg-pink-50 border border-pink-100">
+            <h4 class="font-bold text-pink-800 mb-1">👤 Character Traits</h4>
+            <p class="text-slate-700"><strong>External (See):</strong> hair, clothes, height, actions.<br><strong>Internal (Inside):</strong> thoughts, words, feelings, perspective.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100">
+            <h4 class="font-bold text-sky-800 mb-1">🗺️ Setting</h4>
+            <p class="text-slate-700"><strong>WHERE</strong> does the story happen?<br><strong>WHEN</strong> does it take place? (time, day, season, history).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <h4 class="font-bold text-emerald-800 mb-1">🎢 Story Structure</h4>
+            <p class="text-slate-700"><strong>Beginning:</strong> conflict / problem.<br><strong>Middle:</strong> trying to solve it.<br><strong>End:</strong> resolution / solution.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+            <h4 class="font-bold text-amber-800 mb-1">💡 Theme vs. Central Idea</h4>
+            <p class="text-slate-700"><strong>Theme:</strong> the moral or lesson (e.g., be true to yourself).<br><strong>Central Idea:</strong> the most important point about the topic + evidence.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-violet-50 border border-violet-100">
+            <h4 class="font-bold text-violet-800 mb-1">👁️ Point of View</h4>
+            <p class="text-slate-700"><strong>First-Person:</strong> <em>I, me, my</em> (character tells story).<br><strong>Third-Person:</strong> <em>he, she, they</em> (outside narrator).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100">
+            <h4 class="font-bold text-rose-800 mb-1">🔍 Inference & Drama</h4>
+            <p class="text-slate-700"><strong>Inference:</strong> Text/Picture Clues + What I Know.<br><strong>Drama:</strong> dialogue, cast, setting, characters, scenes, stage directions.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Practice Cards -->
+      <div class="clay-card p-5 sm:p-6">
+        <h3 class="text-xl font-bold text-emerald-900 mb-1">📖 Story Practice Cards (From PDF Guide)</h3>
+        <p class="text-sm text-slate-500 font-semibold mb-4">Practice answering each story question out loud using the sentence frames!</p>
+        <div id="story-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== GLOBAL STATE ====================
+    let globalScore = 0;
+    let globalStreak = 0;
+
+    function addPoints(pts) {
+      globalScore += pts;
+      globalStreak += 1;
+      document.getElementById('global-score').textContent = globalScore;
+      document.getElementById('global-streak').textContent = globalStreak;
+    }
+
+    function resetStreak() {
+      globalStreak = 0;
+      document.getElementById('global-streak').textContent = globalStreak;
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TAB 1: GRAMMAR DATA & LOGIC ====================
+    // Inline SVG helper for crisp distance & singular/plural cues
+    function svgDemo(label, isNear, count) {
+      const dots = count === 1
+        ? `<circle cx="${isNear ? 68 : 138}" cy="24" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>`
+        : `<circle cx="${isNear ? 60 : 128}" cy="24" r="8.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+           <circle cx="${isNear ? 82 : 150}" cy="24" r="8.5" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>`;
+      return `<div class="inline-flex items-center gap-2">
+        <svg viewBox="0 0 170 48" class="w-28 h-8 rounded-lg bg-white border border-indigo-200 p-0.5 shrink-0">
+          <g transform="translate(8,10)">
+            <path d="M4,18 L24,18 C28,18 28,12 24,12 L16,12 L16,8 C16,5 12,5 12,8 L12,12 L4,12 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+            <line x1="28" y1="15" x2="${isNear ? 48 : 112}" y2="15" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 3"/>
+          </g>
+          ${dots}
+        </svg>
+        <span>${label}</span>
+      </div>`;
+    }
+
+    const grammarData = [
+      { cat: 'demo', visual: svgDemo('near, 1 book', true, 1), q: '_____ is his book.', opts: ['This', 'That', 'These', 'Those'], ans: 0, exp: '1 book that is NEAR → "This is his book."' },
+      { cat: 'demo', visual: svgDemo('far, 1 toy car', false, 1), q: '_____ is her toy car.', opts: ['This', 'That', 'These', 'Those'], ans: 1, exp: '1 toy car that is FAR → "That is her toy car."' },
+      { cat: 'demo', visual: svgDemo('near, 2 bags', true, 2), q: '_____ are their bags.', opts: ['This', 'That', 'These', 'Those'], ans: 2, exp: '2 bags that are NEAR → "These are their bags."' },
+      { cat: 'demo', visual: svgDemo('far, 2 cats', false, 2), q: '_____ are Tom\'s cats.', opts: ['This', 'That', 'These', 'Those'], ans: 3, exp: '2 cats that are FAR → "Those are Tom\'s cats."' },
+      { cat: 'demo', visual: svgDemo('near, 1 dog ball', true, 1), q: 'This is the _____ ball.', opts: ['dog', "dog's", 'dogs'], ans: 1, exp: 'The ball belongs to one dog → "dog\'s ball."' },
+      { cat: 'demo', visual: svgDemo('far, 3 snowmen hats', false, 2), q: 'Those are the _____ hats.', opts: ['snowmen', "snowmen's", 'snowman'], ans: 1, exp: 'Plural belonging to snowmen → "snowmen\'s hats."' },
+      { cat: 'demo', visual: svgDemo('near, 1 bear sled', true, 1), q: 'This is the _____ sled.', opts: ['bear', "bear's", 'his'], ans: 1, exp: 'The sled belongs to the bear → "the bear\'s sled."' },
+      { cat: 'demo', visual: svgDemo('far, 1 dog nose', false, 1), q: 'That is the _____ nose.', opts: ['dog', "dog's", 'their'], ans: 1, exp: 'One nose belonging to the dog → "the dog\'s nose."' },
+      { cat: 'demo', visual: svgDemo('near, 2 clown gloves', true, 2), q: 'These are the _____ gloves.', opts: ['clown', "clown's", 'clowns'], ans: 1, exp: 'Gloves belonging to the clown → "the clown\'s gloves."' },
+      { cat: 'demo', visual: 'The bear (its sled is red)', q: '_____ sled is red. (the bear)', opts: ['His', 'Her', 'Its', 'Their'], ans: 2, exp: 'For an animal/thing, use "Its sled is red."' },
+      { cat: 'questions', visual: 'Statement: "This is his backpack."', q: 'Make a question: "_____ this his backpack?"', opts: ['Is', 'Are', 'Am'], ans: 0, exp: '"This" is singular (1 backpack), so we use "Is this...?"' },
+      { cat: 'questions', visual: 'Statement: "These are their pants."', q: 'Make a question: "_____ these their pants?"', opts: ['Is', 'Are', 'Do'], ans: 1, exp: '"These" is plural (pants), so we use "Are these...?"' },
+      { cat: 'questions', visual: 'Statement: "That is her toy car."', q: 'Make a question: "_____ that her toy car?"', opts: ['Is', 'Are', 'Does'], ans: 0, exp: '"That" is singular (1 toy car), so we use "Is that...?"' },
+      { cat: 'questions', visual: 'Statement: "Those are Tom\'s cats."', q: 'Make a question: "_____ those Tom\'s cats?"', opts: ['Is', 'Are', 'Was'], ans: 1, exp: '"Those" is plural (cats), so we use "Are those...?"' },
+      { cat: 'comp', visual: 'Ruler A vs. Ruler B (long)', q: 'One ruler is _____ the other ruler.', opts: ['longer than', 'longger than', 'more long than'], ans: 0, exp: 'Add -er to short adjectives: long → longer than.' },
+      { cat: 'comp', visual: 'Today vs. Yesterday (hot)', q: 'Today\'s weather is _____ yesterday\'s weather.', opts: ['hoter than', 'hotter than', 'more hot than'], ans: 1, exp: 'CVC word (h-o-t): double the "t" → hotter than.' },
+      { cat: 'comp', visual: 'Girl vs. Boy (happy)', q: 'She looks _____ him today.', opts: ['happyer than', 'happier than', 'more happy than'], ans: 1, exp: 'Ends in consonant + y: change y to i + er → happier than.' },
+      { cat: 'comp', visual: 'Elephant vs. Mouse (big)', q: 'An elephant is _____ a mouse.', opts: ['biger than', 'bigger than', 'more big than'], ans: 1, exp: 'CVC word (b-i-g): double the "g" → bigger than.' },
+      { cat: 'comp', visual: 'Story A vs. Story B (funny)', q: 'That story is _____ the last one.', opts: ['funnyer than', 'funnier than', 'more funny than'], ans: 1, exp: 'Ends in y: funny → funnier than.' },
+      { cat: 'comp', visual: 'Running vs. Basketball (interesting)', q: 'The man thinks running is _____ playing basketball.', opts: ['interestinger than', 'more interesting than', 'interestingier than'], ans: 1, exp: 'Long adjectives (3+ syllables) use "more + adj + than."' }
+    ];
+
+    let activeGrammarFilter = 'all';
+
+    function filterGrammar(cat, btn) {
+      activeGrammarFilter = cat;
+      document.querySelectorAll('.g-filter').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      btn.classList.add('bg-blue-600', 'text-white');
+      btn.classList.remove('bg-slate-100', 'text-slate-700');
+      renderGrammar();
+    }
+
+    function renderGrammar() {
+      const container = document.getElementById('grammar-questions');
+      const items = activeGrammarFilter === 'all'
+        ? grammarData
+        : grammarData.filter(d => d.cat === activeGrammarFilter);
+
+      container.innerHTML = items.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-100 flex flex-col justify-between" id="gq-${idx}">
+          <div>
+            <div class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 mb-2">${item.visual}</div>
+            <p class="font-bold text-slate-800 text-base mb-3">${idx + 1}. ${item.q}</p>
+            <div class="grid grid-cols-2 gap-2">
+              ${item.opts.map((opt, oi) => `
+                <button onclick="checkGrammar(${idx}, ${oi}, ${item.ans}, \`${item.exp.replace(/`/g, '')}\`, this)"
+                  class="clay-btn px-3 py-2 rounded-xl bg-white border border-slate-200 font-bold text-sm text-slate-700 hover:bg-blue-50">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="gf-${idx}" class="mt-3 text-xs font-bold min-h-[20px]"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkGrammar(idx, chosen, ans, exp, btn) {
+      const card = document.getElementById(`gq-${idx}`);
+      if (card.dataset.done) return;
+      card.dataset.done = '1';
+
+      const btns = card.querySelectorAll('button');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === ans) {
+          b.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+          b.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+        }
+      });
+
+      const fb = document.getElementById(`gf-${idx}`);
+      if (chosen === ans) {
+        addPoints(10);
+        fb.className = 'mt-3 text-xs font-bold text-emerald-700 bg-emerald-100 p-2 rounded-lg';
+        fb.textContent = '✅ Great job! ' + exp;
+      } else {
+        resetStreak();
+        btn.classList.remove('bg-white', 'text-slate-700');
+        btn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+        fb.className = 'mt-3 text-xs font-bold text-rose-700 bg-rose-100 p-2 rounded-lg';
+        fb.textContent = '❌ Good try! ' + exp;
+      }
+    }
+
+    function resetGrammarQuiz() {
+      renderGrammar();
+    }
+
+    // ==================== TAB 2: VOCABULARY FLASHCARDS DATA ====================
+    const vocabData = [
+      // Week 12
+      { week: '12', word: 'belongs', pos: 'verb (belong)', zh: '屬於', sent: 'This red backpack belongs to Luke.' },
+      { week: '12', word: 'bob', pos: 'verb', zh: '上下浮動', sent: 'The little boat will bob up and down on the waves.' },
+      { week: '12', word: 'bundle', pos: 'verb / noun', zh: '把…包緊；一捆', sent: 'It is cold outside, so bundle up in your coat!' },
+      { week: '12', word: 'company', pos: 'noun', zh: '陪伴', sent: "I enjoy having my best friend's company." },
+      { week: '12', word: 'greedy', pos: 'adjective', zh: '貪心的', sent: 'It is greedy to take all the cookies for yourself.' },
+      { week: '12', word: 'invited', pos: 'verb (invite)', zh: '邀請', sent: 'My friend invited me to her birthday party.' },
+      { week: '12', word: 'musical', pos: 'adjective', zh: '音樂的', sent: 'She loves playing musical instruments like the piano.' },
+      { week: '12', word: 'plead', pos: 'verb', zh: '懇求', sent: 'The puppy seemed to plead for one more treat.' },
+      { week: '12', word: 'screams', pos: 'verb (scream)', zh: '尖叫', sent: 'The baby screams loudly when he is hungry.' },
+      { week: '12', word: 'scurries', pos: 'verb (scurry)', zh: '急忙跑動', sent: 'The little mouse scurries under the table.' },
+      { week: '12', word: 'shove', pos: 'verb', zh: '硬塞；推擠', sent: 'Mark tried to shove too many books into his bag.' },
+      { week: '12', word: 'snaking', pos: 'verb (snake)', zh: '蜿蜒前行的', sent: 'A snaking river curves through the green valley.' },
+      { week: '12', word: 'weave', pos: 'verb', zh: '編織', sent: 'She learned how to weave a colorful basket.' },
+      // Week 13-14
+      { week: '13-14', word: 'argue', pos: 'verb', zh: '爭吵；辯論', sent: 'The students began to argue about the game rules.' },
+      { week: '13-14', word: 'blamed', pos: 'verb (blame)', zh: '責怪', sent: 'He blamed his brother for breaking the toy.' },
+      { week: '13-14', word: 'booming', pos: 'verb / adj (boom)', zh: '轟隆作響的', sent: 'We heard the booming sound of thunder outside.' },
+      { week: '13-14', word: 'exhausted', pos: 'adjective', zh: '筋疲力盡的', sent: 'I felt exhausted after running all afternoon.' },
+      { week: '13-14', word: 'moped', pos: 'verb (mope)', zh: '悶悶不樂', sent: 'She moped around the house on the rainy day.' },
+      { week: '13-14', word: 'persuade', pos: 'verb', zh: '說服', sent: 'I tried to persuade my friend to try stinky tofu.' },
+      { week: '13-14', word: 'practice', pos: 'verb / noun', zh: '練習', sent: 'We practice soccer every Saturday morning.' },
+      { week: '13-14', word: 'respectful', pos: 'adjective', zh: '有禮貌的；尊重的', sent: 'Be respectful and listen when the teacher talks.' },
+      { week: '13-14', word: 'skill', pos: 'noun', zh: '技能；技巧', sent: 'Juggling three balls takes a lot of skill.' },
+      { week: '13-14', word: 'struts', pos: 'verb (strut)', zh: '趾高氣揚地走', sent: 'The peacock struts across the grass proudly.' },
+      { week: '13-14', word: 'threatening', pos: 'verb / adj (threaten)', zh: '威脅的；陰沉的', sent: 'Dark, threatening clouds filled the sky before the storm.' },
+      { week: '13-14', word: 'wandered', pos: 'verb (wander)', zh: '漫步；迷路亂走', sent: 'The baby duck wandered around our backyard.' },
+      { week: '13-14', word: 'whizzed', pos: 'verb (whiz)', zh: '嗖地飛過', sent: 'The race car whizzed past the finish line.' },
+      // Week 15
+      { week: '15', word: 'admit', pos: 'verb', zh: '承認', sent: 'It is brave to admit when you made a mistake.' },
+      { week: '15', word: 'dragged', pos: 'verb (drag)', zh: '拖拉', sent: 'He dragged the heavy suitcase up the stairs.' },
+      { week: '15', word: 'excuses', pos: 'noun (excuse)', zh: '藉口', sent: 'Please do not make excuses for being late.' },
+      { week: '15', word: 'frown', pos: 'verb / noun', zh: '皺眉', sent: 'She had a big frown when she dropped her ice cream.' },
+      { week: '15', word: 'hesitant', pos: 'adjective', zh: '猶豫的', sent: 'The puppy was hesitant to jump into the pool.' },
+      { week: '15', word: 'humor', pos: 'noun', zh: '幽默感', sent: 'Our teacher has a great sense of humor.' },
+      { week: '15', word: 'immediately', pos: 'adverb', zh: '立刻；馬上', sent: 'Please wash your hands immediately before dinner.' },
+      { week: '15', word: 'mumbled', pos: 'verb (mumble)', zh: '咕噥；含糊地說', sent: 'He mumbled his answer so quietly we could not hear.' },
+      { week: '15', word: 'nearby', pos: 'adverb / adj', zh: '在附近', sent: 'There is a fun playground nearby our school.' },
+      { week: '15', word: 'probably', pos: 'adverb', zh: '大概；很可能', sent: 'It will probably rain, so bring an umbrella.' },
+      { week: '15', word: 'terrible', pos: 'adjective', zh: '糟糕的；可怕的', sent: 'We had a terrible storm with strong winds last night.' },
+      { week: '15', word: 'wrinkled', pos: 'adjective (wrinkle)', zh: '皺巴巴的', sent: 'His shirt looked wrinkled because it was in his bag.' },
+      { week: '15', word: 'yanked', pos: 'verb (yank)', zh: '猛拉', sent: 'The dog yanked on its leash when it saw a squirrel.' },
+      // Week 16
+      { week: '16', word: 'barging', pos: 'verb (barge)', zh: '猛衝；闖入', sent: 'Please knock instead of barging into the room.' },
+      { week: '16', word: 'clue', pos: 'noun', zh: '線索', sent: 'The detective found a footprint clue in the mud.' },
+      { week: '16', word: 'cozy', pos: 'adjective', zh: '溫暖舒適的', sent: 'The cat curled up in a cozy blanket.' },
+      { week: '16', word: 'disturb', pos: 'verb', zh: '打擾', sent: 'Do not disturb your sister while she is studying.' },
+      { week: '16', word: 'expression', pos: 'noun', zh: '表情', sent: 'Luke had a surprised expression on his face.' },
+      { week: '16', word: 'groggy', pos: 'adjective', zh: '昏昏沉沉的', sent: 'I still feel a little groggy when I wake up early.' },
+      { week: '16', word: 'pause', pos: 'verb / noun', zh: '暫停', sent: 'Pause for a moment when you see a period.' },
+      { week: '16', word: 'positioned', pos: 'verb (position)', zh: '放置；定位', sent: 'She positioned the lamp right next to her desk.' },
+      { week: '16', word: 'rattled', pos: 'verb (rattle)', zh: '發出格格聲', sent: 'The robot was so scared that all his metal parts rattled.' },
+      { week: '16', word: 'sense', pos: 'noun / verb', zh: '感覺；意識到', sent: 'Dogs have a very strong sense of smell.' },
+      { week: '16', word: 'steaming', pos: 'adjective (steam)', zh: '冒熱氣的', sent: 'Mom served a steaming bowl of noodle soup.' },
+      { week: '16', word: 'tackled', pos: 'verb (tackle)', zh: '擒抱；抓捕解決', sent: 'The brave princess tackled the dragon in the story.' },
+      // Week 17
+      { week: '17', word: 'believe', pos: 'verb', zh: '相信', sent: 'I believe you can do a great job on the test!' },
+      { week: '17', word: 'bind', pos: 'verb', zh: '捆綁；繫緊', sent: 'Use a ribbon to bind the gift box neatly.' },
+      { week: '17', word: 'chant', pos: 'verb / noun', zh: '齊聲喊；吟誦', sent: 'The fans began to chant their team name loudly.' },
+      { week: '17', word: 'clever', pos: 'adjective', zh: '聰明的；機靈的', sent: 'The clever fox thought of a smart plan.' },
+      { week: '17', word: 'dawn', pos: 'noun', zh: '黎明；破曉', sent: 'The birds start singing at dawn when the sun rises.' },
+      { week: '17', word: 'flakes', pos: 'noun (flake)', zh: '薄片；雪花', sent: 'Soft white flakes of snow fell from the sky.' },
+      { week: '17', word: 'foolish', pos: 'adjective', zh: '愚蠢的', sent: 'It would be foolish to go outside without a coat in winter.' },
+      { week: '17', word: 'fulfill', pos: 'verb', zh: '實現；履行', sent: 'She worked hard to fulfill her dream of winning.' },
+      { week: '17', word: 'journey', pos: 'noun', zh: '旅程', sent: 'They packed snacks for their long train journey.' },
+      { week: '17', word: 'narrow', pos: 'adjective', zh: '狹窄的', sent: 'The hikers walked carefully along the narrow trail.' },
+      { week: '17', word: 'plain', pos: 'adjective', zh: '樸素的；普通的', sent: 'He wore a plain white T-shirt with no pictures.' },
+      { week: '17', word: 'satisfied', pos: 'adjective', zh: '滿意的', sent: 'She felt satisfied after finishing all her homework.' },
+      { week: '17', word: 'special', pos: 'adjective', zh: '特別的', sent: "Grandpa's old watch was a very special gift." },
+      { week: '17', word: 'speech', pos: 'noun', zh: '演講；發言', sent: 'The principal gave a short speech at the assembly.' }
+    ];
+
+    let filteredVocab = [...vocabData];
+    let vocabIdx = 0;
+
+    function setVocabWeek(week, btn) {
+      document.querySelectorAll('.v-filter').forEach(b => {
+        b.classList.remove('bg-blue-600', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      btn.classList.add('bg-blue-600', 'text-white');
+      btn.classList.remove('bg-slate-100', 'text-slate-700');
+      filteredVocab = week === 'all' ? [...vocabData] : vocabData.filter(v => v.week === week);
+      vocabIdx = 0;
+      renderCard();
+    }
+
+    // ==================== TAB 2: VECTOR ART DICTIONARY (ALL 65 VOCAB WORDS) ====================
+    const svgArt = {
+      // Week 12
+      belongs: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="48" y="34" width="66" height="84" rx="18" fill="#ef4444"/><rect x="60" y="64" width="42" height="36" rx="8" fill="#fca5a5"/><path d="M66,34 C66,18 96,18 96,34" fill="none" stroke="#991b1b" stroke-width="7" stroke-linecap="round"/><rect x="122" y="54" width="56" height="34" rx="8" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/><line x1="112" y1="71" x2="122" y2="71" stroke="#ca8a04" stroke-width="4"/><text x="150" y="76" text-anchor="middle" font-size="14" font-weight="bold" fill="#854d0e">LUKE</text></svg>`,
+      bob: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M55,78 L145,78 L130,104 L70,104 Z" fill="#f97316"/><polygon points="100,26 100,74 136,74" fill="#fde047"/><rect x="97" y="24" width="5" height="54" fill="#78350f"/><path d="M10,105 Q35,88 60,105 T110,105 T160,105 T200,105 L200,145 L10,145 Z" fill="#38bdf8"/><path d="M158,42 L158,64 M152,48 L158,42 L164,48 M152,58 L158,64 L164,58" stroke="#2563eb" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+      bundle: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="48" r="22" fill="#fed7aa"/><path d="M78,42 C78,22 122,22 122,42 Z" fill="#ef4444"/><circle cx="100" cy="22" r="7" fill="#fef08a"/><circle cx="92" cy="48" r="3" fill="#1e293b"/><circle cx="108" cy="48" r="3" fill="#1e293b"/><path d="M94,56 Q100,61 106,56" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/><rect x="66" y="70" width="68" height="58" rx="20" fill="#3b82f6"/><rect x="70" y="66" width="60" height="16" rx="8" fill="#facc15"/><rect x="112" y="74" width="14" height="32" rx="6" fill="#eab308"/></svg>`,
+      company: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="72" cy="52" r="20" fill="#fed7aa"/><rect x="52" y="76" width="40" height="50" rx="14" fill="#3b82f6"/><circle cx="128" cy="52" r="20" fill="#fde68a"/><rect x="108" y="76" width="40" height="50" rx="14" fill="#ec4899"/><path d="M100,32 C100,22 114,22 114,32 C114,42 100,50 100,50 C100,50 86,42 86,32 C86,22 100,22 100,32 Z" fill="#ef4444"/><circle cx="66" cy="50" r="2.5" fill="#1e293b"/><circle cx="78" cy="50" r="2.5" fill="#1e293b"/><circle cx="122" cy="50" r="2.5" fill="#1e293b"/><circle cx="134" cy="50" r="2.5" fill="#1e293b"/></svg>`,
+      greedy: `<svg viewBox="0 0 200 150" class="w-full h-full"><ellipse cx="100" cy="118" rx="70" ry="16" fill="#cbd5e1"/><circle cx="72" cy="96" r="22" fill="#d97706"/><circle cx="122" cy="98" r="22" fill="#b45309"/><circle cx="98" cy="68" r="24" fill="#f59e0b"/><circle cx="65" cy="90" r="3" fill="#451a03"/><circle cx="78" cy="100" r="3" fill="#451a03"/><circle cx="92" cy="62" r="3.5" fill="#451a03"/><circle cx="106" cy="72" r="3.5" fill="#451a03"/><circle cx="118" cy="92" r="3" fill="#451a03"/><path d="M40,48 L66,64 M160,48 L134,64" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/></svg>`,
+      invited: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="38" y="48" width="124" height="78" rx="12" fill="#f472b6"/><polygon points="38,52 100,94 162,52" fill="#fbcfe8"/><rect x="58" y="22" width="84" height="52" rx="8" fill="#ffffff" stroke="#ec4899" stroke-width="3"/><text x="100" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="#be185d">PARTY!</text><text x="100" y="63" text-anchor="middle" font-size="11" font-weight="bold" fill="#db2777">You're Invited</text></svg>`,
+      musical: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="66" cy="108" r="16" fill="#6366f1"/><circle cx="132" cy="96" r="16" fill="#ec4899"/><path d="M80,108 L80,38 L146,26 L146,96" fill="none" stroke="#4f46e5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="80" y1="54" x2="146" y2="42" stroke="#ec4899" stroke-width="6"/><circle cx="44" cy="48" r="7" fill="#facc15"/><circle cx="164" cy="62" r="6" fill="#38bdf8"/></svg>`,
+      plead: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="66" r="34" fill="#d97706"/><ellipse cx="64" cy="68" rx="12" ry="26" fill="#92400e"/><ellipse cx="136" cy="68" rx="12" ry="26" fill="#92400e"/><circle cx="87" cy="62" r="8" fill="#1e293b"/><circle cx="113" cy="62" r="8" fill="#1e293b"/><circle cx="85" cy="59" r="3" fill="#ffffff"/><circle cx="111" cy="59" r="3" fill="#ffffff"/><ellipse cx="100" cy="76" rx="7" ry="5" fill="#1e293b"/><rect x="76" y="108" width="48" height="14" rx="7" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/><text x="100" y="140" text-anchor="middle" font-size="13" font-weight="bold" fill="#2563eb">Please?</text></svg>`,
+      screams: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="92" cy="76" r="38" fill="#fde047" stroke="#ca8a04" stroke-width="3"/><circle cx="78" cy="64" r="5" fill="#1e293b"/><circle cx="106" cy="64" r="5" fill="#1e293b"/><ellipse cx="92" cy="92" rx="14" ry="18" fill="#ef4444"/><path d="M138,54 Q154,66 138,78 M148,44 Q170,66 148,88 M158,34 Q186,66 158,98" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/></svg>`,
+      scurries: `<svg viewBox="0 0 200 150" class="w-full h-full"><ellipse cx="118" cy="96" rx="34" ry="20" fill="#94a3b8"/><circle cx="144" cy="80" r="11" fill="#cbd5e1"/><circle cx="144" cy="80" r="6" fill="#f9a8d4"/><circle cx="152" cy="94" r="3" fill="#1e293b"/><circle cx="158" cy="98" r="4" fill="#f472b6"/><path d="M84,96 Q58,86 48,104" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/><line x1="22" y1="84" x2="66" y2="84" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="98" x2="72" y2="98" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/><line x1="26" y1="112" x2="64" y2="112" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>`,
+      shove: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="96" y="42" width="66" height="82" rx="14" fill="#3b82f6"/><rect x="86" y="26" width="26" height="36" rx="4" fill="#ef4444" transform="rotate(-18 99 44)"/><rect x="112" y="20" width="26" height="36" rx="4" fill="#22c55e" transform="rotate(14 125 38)"/><rect x="132" y="30" width="24" height="34" rx="4" fill="#facc15" transform="rotate(28 144 47)"/><path d="M26,76 L78,76 M64,62 L80,76 L64,90" fill="none" stroke="#f97316" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      snaking: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="12" y="16" width="176" height="118" rx="18" fill="#bbf7d0"/><path d="M28,128 C28,90 156,105 156,74 C156,42 46,56 54,22" fill="none" stroke="#0284c7" stroke-width="22" stroke-linecap="round"/><path d="M28,128 C28,90 156,105 156,74 C156,42 46,56 54,22" fill="none" stroke="#7dd3fc" stroke-width="10" stroke-linecap="round" stroke-dasharray="10 10"/></svg>`,
+      weave: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="44" y="24" width="20" height="102" rx="6" fill="#f59e0b"/><rect x="88" y="24" width="20" height="102" rx="6" fill="#f59e0b"/><rect x="132" y="24" width="20" height="102" rx="6" fill="#f59e0b"/><rect x="28" y="42" width="144" height="18" rx="6" fill="#10b981"/><rect x="28" y="88" width="144" height="18" rx="6" fill="#3b82f6"/><rect x="88" y="42" width="20" height="18" fill="#f59e0b"/><rect x="44" y="88" width="20" height="18" fill="#f59e0b"/><rect x="132" y="88" width="20" height="18" fill="#f59e0b"/></svg>`,
+
+      // Week 13-14
+      argue: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="52" cy="96" r="24" fill="#fed7aa"/><circle cx="148" cy="96" r="24" fill="#fde68a"/><polygon points="34,26 92,26 92,62 66,62 56,76 54,62 34,62" fill="#ef4444"/><polygon points="108,26 166,26 166,62 146,62 144,76 134,62 108,62" fill="#3b82f6"/><text x="63" y="50" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">NO!</text><text x="137" y="50" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">YES!</text><path d="M98,44 L104,34 L96,34 L102,22" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg>`,
+      blamed: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="52" cy="76" r="22" fill="#fed7aa"/><path d="M74,78 L126,78" stroke="#f97316" stroke-width="10" stroke-linecap="round"/><polygon points="122,68 140,78 122,88" fill="#f97316"/><circle cx="156" cy="76" r="22" fill="#fde68a"/><circle cx="150" cy="72" r="3" fill="#1e293b"/><circle cx="162" cy="72" r="3" fill="#1e293b"/><circle cx="156" cy="84" r="5" fill="#ef4444"/><polygon points="94,112 112,102 122,126 88,128" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/></svg>`,
+      booming: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M46,64 C32,64 28,42 46,38 C52,20 82,18 94,32 C108,20 138,26 142,44 C158,46 158,68 140,68 L46,68 Z" fill="#475569"/><polygon points="100,66 82,102 98,102 88,136 122,92 104,92 116,66" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="158" y="114" text-anchor="middle" font-size="16" font-weight="bold" fill="#ef4444">BOOM!</text></svg>`,
+      exhausted: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="78" r="42" fill="#fde047" stroke="#ca8a04" stroke-width="3"/><line x1="78" y1="68" x2="92" y2="72" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><line x1="122" y1="68" x2="108" y2="72" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><ellipse cx="100" cy="96" rx="14" ry="8" fill="#94a3b8"/><path d="M138,44 C146,56 130,56 138,44 Z" fill="#38bdf8"/><text x="48" y="42" font-size="18" font-weight="bold" fill="#6366f1">Zzz</text></svg>`,
+      moped: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="82" r="38" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/><circle cx="86" cy="76" r="4" fill="#1e293b"/><circle cx="114" cy="76" r="4" fill="#1e293b"/><path d="M84,100 Q100,86 116,100" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><path d="M72,34 C64,34 62,22 72,20 C76,10 92,10 98,18 C108,12 124,16 126,26 C134,28 134,38 124,38 L72,38 Z" fill="#64748b"/></svg>`,
+      persuade: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="58" cy="88" r="24" fill="#fed7aa"/><circle cx="146" cy="88" r="24" fill="#fde68a"/><rect x="66" y="20" width="96" height="44" rx="14" fill="#34d399"/><polygon points="84,64 74,76 96,64" fill="#34d399"/><text x="114" y="47" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">Try it! It's fun!</text></svg>`,
+      practice: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="20" y="114" width="160" height="22" rx="10" fill="#22c55e"/><circle cx="100" cy="76" r="32" fill="#ffffff" stroke="#1e293b" stroke-width="4"/><polygon points="100,58 112,68 107,84 93,84 88,68" fill="#1e293b"/><path d="M142,46 A20,20 0 1,1 158,64" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><polygon points="154,54 166,68 150,70" fill="#f59e0b"/></svg>`,
+      respectful: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="64" r="34" fill="#fed7aa"/><circle cx="88" cy="60" r="4" fill="#1e293b"/><circle cx="112" cy="60" r="4" fill="#1e293b"/><path d="M88,74 Q100,84 112,74" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><path d="M100,116 C100,104 118,104 118,116 C118,128 100,138 100,138 C100,138 82,128 82,116 C82,104 100,104 100,116 Z" fill="#ef4444"/><polygon points="44,32 48,42 58,42 50,48 53,58 44,52 35,58 38,48 30,42 40,42" fill="#facc15"/><polygon points="156,32 160,42 170,42 162,48 165,58 156,52 147,58 150,48 142,42 152,42" fill="#facc15"/></svg>`,
+      skill: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="40" r="14" fill="#ef4444"/><circle cx="62" cy="70" r="14" fill="#3b82f6"/><circle cx="138" cy="70" r="14" fill="#22c55e"/><path d="M62,70 Q100,12 138,70" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="6 5"/><rect x="52" y="106" width="96" height="22" rx="10" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/><text x="100" y="121" text-anchor="middle" font-size="13" font-weight="bold" fill="#854d0e">PRO SKILL</text></svg>`,
+      struts: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="74" r="46" fill="#0ea5e9"/><circle cx="100" cy="74" r="34" fill="#22c55e"/><circle cx="72" cy="46" r="7" fill="#facc15"/><circle cx="100" cy="36" r="7" fill="#facc15"/><circle cx="128" cy="46" r="7" fill="#facc15"/><ellipse cx="100" cy="96" rx="18" ry="24" fill="#2563eb"/><circle cx="100" cy="64" r="14" fill="#1d4ed8"/><polygon points="112,62 126,66 112,70" fill="#f59e0b"/><line x1="94" y1="118" x2="88" y2="136" stroke="#f59e0b" stroke-width="4"/><line x1="106" y1="118" x2="112" y2="136" stroke="#f59e0b" stroke-width="4"/></svg>`,
+      threatening: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M40,94 C22,94 18,64 42,58 C50,32 88,28 104,46 C122,30 162,38 166,62 C186,66 184,96 162,96 Z" fill="#334155"/><line x1="74" y1="62" x2="94" y2="70" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/><line x1="126" y1="62" x2="106" y2="70" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/><polygon points="96,96 84,122 98,122 90,142 116,112 102,112 110,96" fill="#facc15"/></svg>`,
+      wandered: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M26,120 C60,120 40,60 88,68 C130,74 106,118 154,104" fill="none" stroke="#94a3b8" stroke-width="5" stroke-dasharray="8 6"/><circle cx="154" cy="76" r="14" fill="#facc15"/><ellipse cx="144" cy="96" rx="18" ry="12" fill="#facc15"/><polygon points="166,74 178,78 166,82" fill="#f97316"/><circle cx="158" cy="73" r="2.5" fill="#1e293b"/><text x="150" y="54" font-size="22" font-weight="bold" fill="#ef4444">?</text></svg>`,
+      whizzed: `<svg viewBox="0 0 200 150" class="w-full h-full"><line x1="16" y1="64" x2="70" y2="64" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/><line x1="28" y1="82" x2="78" y2="82" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><line x1="14" y1="100" x2="64" y2="100" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/><rect x="82" y="64" width="96" height="34" rx="14" fill="#ef4444"/><polygon points="104,64 120,42 150,42 162,64" fill="#93c5fd"/><circle cx="104" cy="100" r="13" fill="#1e293b"/><circle cx="156" cy="100" r="13" fill="#1e293b"/><circle cx="104" cy="100" r="5" fill="#cbd5e1"/><circle cx="156" cy="100" r="5" fill="#cbd5e1"/></svg>`,
+
+      // Week 15
+      admit: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="72" cy="86" r="30" fill="#fed7aa"/><circle cx="62" cy="80" r="3.5" fill="#1e293b"/><circle cx="82" cy="80" r="3.5" fill="#1e293b"/><path d="M64,96 Q72,102 80,96" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><rect x="102" y="24" width="80" height="44" rx="12" fill="#22c55e"/><polygon points="114,68 104,80 126,68" fill="#22c55e"/><text x="142" y="51" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">I did it!</text></svg>`,
+      dragged: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="104" y="66" width="72" height="54" rx="10" fill="#8b5cf6" stroke="#5b21b6" stroke-width="3"/><rect x="128" y="54" width="24" height="12" rx="4" fill="none" stroke="#5b21b6" stroke-width="4"/><line x1="34" y1="86" x2="104" y2="86" stroke="#f97316" stroke-width="6" stroke-linecap="round"/><polygon points="24,86 44,74 44,98" fill="#f97316"/><text x="140" y="98" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">HEAVY</text></svg>`,
+      excuses: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="64" cy="96" r="26" fill="#fde68a"/><rect x="86" y="18" width="98" height="48" rx="14" fill="#fb923c"/><polygon points="98,66 88,80 112,66" fill="#fb923c"/><text x="135" y="39" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">My dog ate</text><text x="135" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">my homework!</text></svg>`,
+      frown: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="76" r="46" fill="#fde047" stroke="#ca8a04" stroke-width="3.5"/><line x1="76" y1="54" x2="92" y2="62" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><line x1="124" y1="54" x2="108" y2="62" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><circle cx="84" cy="68" r="4.5" fill="#1e293b"/><circle cx="116" cy="68" r="4.5" fill="#1e293b"/><path d="M78,104 Q100,84 122,104" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/></svg>`,
+      hesitant: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="84" r="36" fill="#fed7aa"/><circle cx="88" cy="78" r="4" fill="#1e293b"/><circle cx="112" cy="78" r="4" fill="#1e293b"/><path d="M88,98 Q94,94 100,98 T112,98" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/><text x="48" y="48" font-size="26" font-weight="bold" fill="#6366f1">?</text><text x="148" y="48" font-size="26" font-weight="bold" fill="#ec4899">?</text><text x="100" y="36" text-anchor="middle" font-size="14" font-weight="bold" fill="#64748b">Umm...</text></svg>`,
+      humor: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="78" r="44" fill="#fde047" stroke="#ca8a04" stroke-width="3"/><path d="M76,66 Q84,56 92,66" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><path d="M108,66 Q116,56 124,66" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><path d="M76,86 Q100,114 124,86 Z" fill="#ef4444"/><text x="160" y="42" text-anchor="middle" font-size="16" font-weight="bold" fill="#ec4899">HA!</text><text x="42" y="42" text-anchor="middle" font-size="16" font-weight="bold" fill="#3b82f6">HEE!</text></svg>`,
+      immediately: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="90" cy="78" r="42" fill="#ffffff" stroke="#ef4444" stroke-width="6"/><line x1="90" y1="78" x2="90" y2="50" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><line x1="90" y1="78" x2="112" y2="78" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><polygon points="154,28 140,68 156,68 146,110 178,58 160,58 170,28" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><text x="90" y="138" text-anchor="middle" font-size="14" font-weight="bold" fill="#ef4444">NOW!</text></svg>`,
+      mumbled: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="64" cy="84" r="30" fill="#fed7aa"/><circle cx="72" cy="78" r="4" fill="#1e293b"/><path d="M74,94 Q80,92 84,96" fill="none" stroke="#1e293b" stroke-width="3"/><rect x="102" y="54" width="80" height="44" rx="14" fill="#cbd5e1"/><text x="142" y="80" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">mrmbl...</text></svg>`,
+      nearby: `<svg viewBox="0 0 200 150" class="w-full h-full"><polygon points="32,76 62,48 92,76" fill="#ef4444"/><rect x="40" y="76" width="44" height="42" fill="#fef08a"/><rect x="56" y="92" width="12" height="26" fill="#b45309"/><circle cx="144" cy="70" r="24" fill="#22c55e"/><rect x="139" y="90" width="10" height="28" fill="#92400e"/><line x1="92" y1="100" x2="132" y2="100" stroke="#3b82f6" stroke-width="4" stroke-dasharray="5 4"/><text x="112" y="92" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d4ed8">CLOSE</text></svg>`,
+      probably: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M44,72 C28,72 24,48 44,44 C52,24 84,22 98,38 C114,26 144,32 148,50 C166,54 164,76 146,76 Z" fill="#64748b"/><path d="M62,92 L56,108 M92,92 L86,108 M122,92 L116,108" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><text x="164" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#6366f1">80%?</text></svg>`,
+      terrible: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="76" r="44" fill="#fca5a5" stroke="#dc2626" stroke-width="4"/><line x1="76" y1="60" x2="90" y2="74" stroke="#7f1d1d" stroke-width="5" stroke-linecap="round"/><line x1="90" y1="60" x2="76" y2="74" stroke="#7f1d1d" stroke-width="5" stroke-linecap="round"/><line x1="110" y1="60" x2="124" y2="74" stroke="#7f1d1d" stroke-width="5" stroke-linecap="round"/><line x1="124" y1="60" x2="110" y2="74" stroke="#7f1d1d" stroke-width="5" stroke-linecap="round"/><path d="M78,104 Q88,92 100,104 T122,104" fill="none" stroke="#7f1d1d" stroke-width="5" stroke-linecap="round"/></svg>`,
+      wrinkled: `<svg viewBox="0 0 200 150" class="w-full h-full"><polygon points="62,30 138,30 162,56 142,74 134,64 134,124 66,124 66,64 58,74 38,56" fill="#60a5fa" stroke="#1d4ed8" stroke-width="3"/><path d="M78,56 L96,68 L84,82 M116,54 L104,70 L122,86 M82,102 L106,96 L118,110" fill="none" stroke="#1e3a8a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      yanked: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="30" y="64" width="38" height="24" rx="10" fill="#fed7aa" stroke="#b45309" stroke-width="2.5"/><path d="M68,76 L156,76" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/><circle cx="158" cy="76" r="14" fill="#f59e0b"/><path d="M98,52 L114,42 M98,100 L114,110 M116,52 L132,42" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/></svg>`,
+
+      // Week 16
+      barging: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="92" y="24" width="60" height="104" rx="6" fill="#b45309" transform="skewY(-8)"/><circle cx="138" cy="76" r="5" fill="#facc15"/><path d="M24,78 L88,78 M72,62 L90,78 L72,94" fill="none" stroke="#ef4444" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="48" y="48" font-size="14" font-weight="bold" fill="#ef4444">CRASH!</text></svg>`,
+      clue: `<svg viewBox="0 0 200 150" class="w-full h-full"><ellipse cx="86" cy="76" rx="18" ry="26" fill="#a8a29e"/><circle cx="72" cy="46" r="5" fill="#a8a29e"/><circle cx="84" cy="42" r="5" fill="#a8a29e"/><circle cx="96" cy="44" r="5" fill="#a8a29e"/><circle cx="106" cy="52" r="4.5" fill="#a8a29e"/><circle cx="96" cy="74" r="34" fill="rgba(186,230,253,0.45)" stroke="#2563eb" stroke-width="7"/><line x1="122" y1="98" x2="154" y2="128" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round"/></svg>`,
+      cozy: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="28" y="88" width="144" height="36" rx="14" fill="#f97316"/><rect x="34" y="64" width="54" height="32" rx="14" fill="#fef08a"/><circle cx="116" cy="72" r="22" fill="#fdba74"/><polygon points="98,58 104,42 114,54" fill="#fb923c"/><polygon points="134,58 128,42 118,54" fill="#fb923c"/><path d="M108,74 Q112,78 116,74 M120,74 Q124,78 128,74" fill="none" stroke="#7c2d12" stroke-width="2.5"/></svg>`,
+      disturb: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="52" y="24" width="96" height="106" rx="14" fill="#ef4444"/><circle cx="100" cy="42" r="9" fill="#ffffff"/><text x="100" y="78" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">DO NOT</text><text x="100" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#fef08a">DISTURB</text></svg>`,
+      expression: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="52" cy="76" r="26" fill="#fde047"/><path d="M42,82 Q52,92 62,82" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="44" cy="70" r="3" fill="#1e293b"/><circle cx="60" cy="70" r="3" fill="#1e293b"/><circle cx="100" cy="76" r="26" fill="#93c5fd"/><circle cx="100" cy="86" r="7" fill="#1e293b"/><circle cx="92" cy="70" r="3" fill="#1e293b"/><circle cx="108" cy="70" r="3" fill="#1e293b"/><circle cx="148" cy="76" r="26" fill="#fca5a5"/><path d="M138,88 Q148,78 158,88" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="140" cy="70" r="3" fill="#1e293b"/><circle cx="156" cy="70" r="3" fill="#1e293b"/></svg>`,
+      groggy: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="82" r="40" fill="#fde68a" stroke="#d97706" stroke-width="3"/><line x1="78" y1="74" x2="94" y2="74" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><line x1="106" y1="74" x2="122" y2="74" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="96" r="9" fill="#94a3b8"/><ellipse cx="100" cy="30" rx="34" ry="9" fill="none" stroke="#6366f1" stroke-width="3.5" stroke-dasharray="6 4"/><text x="150" y="54" font-size="16" font-weight="bold" fill="#6366f1">zZ</text></svg>`,
+      pause: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="75" r="52" fill="#3b82f6" stroke="#1d4ed8" stroke-width="5"/><rect x="76" y="48" width="16" height="54" rx="5" fill="#ffffff"/><rect x="108" y="48" width="16" height="54" rx="5" fill="#ffffff"/></svg>`,
+      positioned: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="75" r="48" fill="none" stroke="#ef4444" stroke-width="8"/><circle cx="100" cy="75" r="30" fill="none" stroke="#ef4444" stroke-width="8"/><circle cx="100" cy="75" r="12" fill="#ef4444"/><line x1="146" y1="30" x2="106" y2="70" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><polygon points="100,75 106,58 117,69" fill="#1e293b"/></svg>`,
+      rattled: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="64" y="42" width="72" height="68" rx="14" fill="#94a3b8" stroke="#475569" stroke-width="4"/><circle cx="84" cy="70" r="8" fill="#fef08a"/><circle cx="116" cy="70" r="8" fill="#fef08a"/><rect x="82" y="90" width="36" height="8" rx="4" fill="#1e293b"/><path d="M44,54 Q34,74 44,94 M156,54 Q166,74 156,94 M32,48 Q20,74 32,100 M168,48 Q180,74 168,100" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/></svg>`,
+      sense: `<svg viewBox="0 0 200 150" class="w-full h-full"><ellipse cx="70" cy="74" rx="34" ry="20" fill="#ffffff" stroke="#2563eb" stroke-width="4"/><circle cx="70" cy="74" r="11" fill="#3b82f6"/><circle cx="70" cy="74" r="5" fill="#1e293b"/><path d="M132,46 C158,46 164,84 144,104 C134,114 122,104 128,94" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round"/><path d="M134,62 C146,62 148,80 138,88" fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/></svg>`,
+      steaming: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M46,84 L154,84 C150,122 126,132 100,132 C74,132 50,122 46,84 Z" fill="#ef4444"/><ellipse cx="100" cy="84" rx="54" ry="12" fill="#fde047"/><path d="M74,64 Q64,48 76,34 M100,60 Q90,42 102,26 M126,64 Q116,48 128,34" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/></svg>`,
+      tackled: `<svg viewBox="0 0 200 150" class="w-full h-full"><ellipse cx="122" cy="86" rx="38" ry="26" fill="#22c55e"/><polygon points="104,64 114,48 124,62" fill="#15803d"/><polygon points="126,62 138,48 144,66" fill="#15803d"/><circle cx="144" cy="78" r="4" fill="#fef08a"/><circle cx="62" cy="64" r="16" fill="#fed7aa"/><polygon points="50,48 62,32 74,48" fill="#facc15"/><path d="M70,82 L106,86" stroke="#ec4899" stroke-width="12" stroke-linecap="round"/></svg>`,
+
+      // Week 17
+      believe: `<svg viewBox="0 0 200 150" class="w-full h-full"><polygon points="100,18 118,58 162,62 128,90 138,132 100,110 62,132 72,90 38,62 82,58" fill="#facc15" stroke="#ca8a04" stroke-width="4"/><circle cx="88" cy="74" r="4" fill="#1e293b"/><circle cx="112" cy="74" r="4" fill="#1e293b"/><path d="M88,88 Q100,98 112,88" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      bind: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="46" y="48" width="108" height="78" rx="12" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><rect x="92" y="48" width="16" height="78" fill="#ef4444"/><rect x="46" y="78" width="108" height="16" fill="#ef4444"/><ellipse cx="82" cy="38" rx="18" ry="12" fill="#ef4444"/><ellipse cx="118" cy="38" rx="18" ry="12" fill="#ef4444"/><circle cx="100" cy="42" r="8" fill="#b91c1c"/></svg>`,
+      chant: `<svg viewBox="0 0 200 150" class="w-full h-full"><polygon points="42,72 118,40 118,112 42,84" fill="#ef4444"/><rect x="34" y="68" width="16" height="20" rx="4" fill="#1e293b"/><rect x="52" y="86" width="12" height="32" rx="5" fill="#475569"/><path d="M132,54 Q152,76 132,98 M148,42 Q174,76 148,110" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><text x="156" y="34" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563eb">GO!</text></svg>`,
+      clever: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="60" r="32" fill="#fef08a" stroke="#eab308" stroke-width="4"/><rect x="86" y="92" width="28" height="22" rx="6" fill="#94a3b8"/><line x1="100" y1="12" x2="100" y2="22" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><line x1="54" y1="30" x2="64" y2="38" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><line x1="146" y1="30" x2="136" y2="38" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/><text x="100" y="68" text-anchor="middle" font-size="18" font-weight="bold" fill="#b45309">IDEA</text></svg>`,
+      dawn: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="16" y="18" width="168" height="114" rx="16" fill="#fed7aa"/><circle cx="100" cy="100" r="36" fill="#facc15"/><path d="M16,102 L68,74 L112,102 L152,78 L184,102 L184,132 L16,132 Z" fill="#6366f1"/><line x1="100" y1="44" x2="100" y2="54" stroke="#f97316" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="62" x2="68" y2="68" stroke="#f97316" stroke-width="4" stroke-linecap="round"/><line x1="140" y1="62" x2="132" y2="68" stroke="#f97316" stroke-width="4" stroke-linecap="round"/></svg>`,
+      flakes: `<svg viewBox="0 0 200 150" class="w-full h-full"><g stroke="#38bdf8" stroke-width="6" stroke-linecap="round"><line x1="100" y1="22" x2="100" y2="128"/><line x1="54" y1="48" x2="146" y2="102"/><line x1="146" y1="48" x2="54" y2="102"/></g><circle cx="100" cy="75" r="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="4"/><circle cx="42" cy="36" r="6" fill="#bae6fd"/><circle cx="162" cy="116" r="7" fill="#bae6fd"/></svg>`,
+      foolish: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M44,88 C44,44 156,44 156,88 Z" fill="#a855f7"/><path d="M44,88 C28,58 58,28 84,54" fill="none" stroke="#ec4899" stroke-width="10" stroke-linecap="round"/><path d="M156,88 C172,58 142,28 116,54" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/><circle cx="42" cy="40" r="8" fill="#facc15"/><circle cx="158" cy="40" r="8" fill="#facc15"/><circle cx="100" cy="28" r="8" fill="#facc15"/><text x="100" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#7e22ce">SILLY!</text></svg>`,
+      fulfill: `<svg viewBox="0 0 200 150" class="w-full h-full"><path d="M68,30 L132,30 L124,84 C122,98 78,98 76,84 Z" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><path d="M68,42 C46,42 46,72 72,72 M132,42 C154,42 154,72 128,72" fill="none" stroke="#eab308" stroke-width="6"/><rect x="92" y="94" width="16" height="22" fill="#ca8a04"/><rect x="72" y="116" width="56" height="14" rx="5" fill="#854d0e"/><polygon points="100,44 105,56 118,57 108,65 111,78 100,71 89,78 92,65 82,57 95,56" fill="#ffffff"/></svg>`,
+      journey: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="26" y="28" width="148" height="96" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="4"/><path d="M48,104 C70,60 118,106 150,52" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="7 5"/><circle cx="48" cy="104" r="8" fill="#22c55e"/><circle cx="150" cy="52" r="9" fill="#ef4444"/><polygon points="150,36 156,52 144,52" fill="#ef4444"/></svg>`,
+      narrow: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="16" y="18" width="70" height="114" rx="10" fill="#64748b"/><rect x="114" y="18" width="70" height="114" rx="10" fill="#64748b"/><rect x="86" y="18" width="28" height="114" fill="#fde047"/><path d="M44,75 L78,75 M68,65 L78,75 L68,85" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/><path d="M156,75 L122,75 M132,65 L122,75 L132,85" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/></svg>`,
+      plain: `<svg viewBox="0 0 200 150" class="w-full h-full"><polygon points="62,28 138,28 164,56 142,74 134,64 134,126 66,126 66,64 58,74 36,56" fill="#f8fafc" stroke="#94a3b8" stroke-width="4"/><text x="100" y="92" text-anchor="middle" font-size="14" font-weight="bold" fill="#64748b">SIMPLE</text></svg>`,
+      satisfied: `<svg viewBox="0 0 200 150" class="w-full h-full"><circle cx="100" cy="76" r="46" fill="#86efac" stroke="#16a34a" stroke-width="4"/><path d="M78,68 Q86,60 94,68" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/><path d="M106,68 Q114,60 122,68" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/><path d="M78,90 Q100,110 122,90" fill="none" stroke="#14532d" stroke-width="4.5" stroke-linecap="round"/><circle cx="152" cy="40" r="14" fill="#22c55e"/><path d="M145,40 L150,45 L160,34" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      special: `<svg viewBox="0 0 200 150" class="w-full h-full"><polygon points="100,24 142,60 100,126 58,60" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/><polygon points="78,24 122,24 142,60 58,60" fill="#7dd3fc" stroke="#0284c7" stroke-width="3"/><polygon points="36,36 40,46 50,48 40,52 36,62 32,52 22,48 32,46" fill="#facc15"/><polygon points="164,36 168,46 178,48 168,52 164,62 160,52 150,48 160,46" fill="#facc15"/></svg>`,
+      speech: `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="86" y="28" width="28" height="48" rx="14" fill="#475569"/><path d="M74,64 C74,88 126,88 126,64" fill="none" stroke="#1e293b" stroke-width="5"/><line x1="100" y1="86" x2="100" y2="112" stroke="#1e293b" stroke-width="6"/><rect x="66" y="110" width="68" height="22" rx="6" fill="#b45309"/><path d="M138,38 Q154,50 138,62 M150,30 Q172,50 150,70" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/></svg>`
+    };
+
+    function getVocabSvg(word) {
+      if (svgArt[word]) return svgArt[word];
+      return `<svg viewBox="0 0 200 150" class="w-full h-full"><rect x="20" y="20" width="160" height="110" rx="20" fill="#e0e7ff"/><text x="100" y="84" text-anchor="middle" font-size="22" font-weight="bold" fill="#4338ca">${word}</text></svg>`;
+    }
+
+    function renderCard() {
+      if (!filteredVocab.length) return;
+      const item = filteredVocab[vocabIdx];
+      document.getElementById('flashcard').classList.remove('flipped');
+      document.getElementById('vocab-week-badge').textContent = 'Week ' + item.week;
+      document.getElementById('vocab-counter').textContent = `${vocabIdx + 1} / ${filteredVocab.length}`;
+      document.getElementById('fc-svg-box').innerHTML = getVocabSvg(item.word);
+      document.getElementById('fc-word').textContent = item.word;
+      document.getElementById('fc-pos').textContent = item.pos;
+      document.getElementById('fc-word-back').textContent = item.word;
+      document.getElementById('fc-zh').textContent = item.zh;
+      document.getElementById('fc-sentence').textContent = item.sent;
+    }
+
+    function flipCard() {
+      document.getElementById('flashcard').classList.toggle('flipped');
+    }
+
+    function nextCard() {
+      vocabIdx = (vocabIdx + 1) % filteredVocab.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      vocabIdx = (vocabIdx - 1 + filteredVocab.length) % filteredVocab.length;
+      renderCard();
+    }
+
+    function shuffleVocab() {
+      for (let i = filteredVocab.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredVocab[i], filteredVocab[j]] = [filteredVocab[j], filteredVocab[i]];
+      }
+      vocabIdx = 0;
+      renderCard();
+    }
+
+    function speakText(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = 0.9;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {
+        // Speech synthesis unavailable in this browser
+      }
+    }
+
+    function speakCurrentWord() {
+      if (!filteredVocab.length) return;
+      const item = filteredVocab[vocabIdx];
+      speakText(item.word + '. ' + item.sent);
+    }
+
+    // ==================== TAB 3: 2-SECOND SPELLING GAME ====================
+    const spellingWords = [
+      // Week 12
+      { week: '12', word: 'next' }, { week: '12', word: 'long' }, { week: '12', word: 'camp' }, { week: '12', word: 'drink' },
+      { week: '12', word: 'hunt' }, { week: '12', word: 'pond' }, { week: '12', word: 'friend' }, { week: '12', word: 'young' },
+      // Week 13-14
+      { week: '13-14', word: 'dress' }, { week: '13-14', word: 'kiss' }, { week: '13-14', word: 'pull' }, { week: '13-14', word: 'spill' },
+      { week: '13-14', word: 'off' }, { week: '13-14', word: 'add' }, { week: '13-14', word: 'address' }, { week: '13-14', word: 'across' },
+      // Week 15
+      { week: '15', word: 'chest' }, { week: '15', word: 'such' }, { week: '15', word: 'thin' }, { week: '15', word: 'these' },
+      { week: '15', word: 'shine' }, { week: '15', word: 'while' }, { week: '15', word: 'whisper' }, { week: '15', word: 'thumb' },
+      // Week 16
+      { week: '16', word: 'milk' }, { week: '16', word: 'ask' }, { week: '16', word: 'smoke' }, { week: '16', word: 'trick' },
+      { week: '16', word: 'neck' }, { week: '16', word: 'black' }, { week: '16', word: 'pocket' }, { week: '16', word: 'whiskers' },
+      // Week 17
+      { week: '17', word: 'pail' }, { week: '17', word: 'wait' }, { week: '17', word: 'stain' }, { week: '17', word: 'clay' },
+      { week: '17', word: 'tray' }, { week: '17', word: 'away' }, { week: '17', word: 'raisin' }, { week: '17', word: 'birthday' }
+    ];
+
+    let activeSpellingPool = [...spellingWords];
+    let currentSpellingObj = null;
+    let spellTimer = null;
+    let spellCorrect = 0;
+    let spellTried = 0;
+
+    function setSpellingWeek(week, btn) {
+      document.querySelectorAll('.s-filter').forEach(b => {
+        b.classList.remove('bg-rose-500', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      btn.classList.add('bg-rose-500', 'text-white');
+      btn.classList.remove('bg-slate-100', 'text-slate-700');
+      activeSpellingPool = week === 'all' ? [...spellingWords] : spellingWords.filter(w => w.week === week);
+      startSpellingWord();
+    }
+
+    function flashCurrentWord() {
+      if (!currentSpellingObj) return;
+      clearTimeout(spellTimer);
+
+      const display = document.getElementById('spell-display');
+      const sub = document.getElementById('spell-sub');
+      const bar = document.getElementById('spell-timer-bar');
+      const input = document.getElementById('spell-input');
+      const submitBtn = document.getElementById('spell-submit-btn');
+
+      display.textContent = currentSpellingObj.word;
+      display.className = 'text-4xl sm:text-5xl font-bold tracking-widest text-yellow-300';
+      sub.textContent = 'Memorize this word! (2 seconds)';
+      input.disabled = true;
+      submitBtn.disabled = true;
+      input.value = '';
+
+      // Restart CSS 2-second shrinking bar animation
+      bar.classList.remove('timer-running');
+      void bar.offsetWidth;
+      bar.classList.add('timer-running');
+
+      speakText(currentSpellingObj.word);
+
+      spellTimer = setTimeout(() => {
+        display.textContent = '• '.repeat(currentSpellingObj.word.length).trim();
+        display.className = 'text-3xl sm:text-4xl font-bold tracking-widest text-slate-400';
+        sub.textContent = 'Now type the word from memory!';
+        input.disabled = false;
+        submitBtn.disabled = false;
+        input.focus();
+      }, 2000);
+    }
+
+    function startSpellingWord() {
+      if (!activeSpellingPool.length) return;
+      const randomIdx = Math.floor(Math.random() * activeSpellingPool.length);
+      currentSpellingObj = activeSpellingPool[randomIdx];
+      document.getElementById('spell-word-week').textContent = 'W' + currentSpellingObj.week;
+      document.getElementById('spell-replay-btn').disabled = false;
+      document.getElementById('spell-listen-btn').disabled = false;
+      document.getElementById('spell-feedback').innerHTML = '';
+      flashCurrentWord();
+    }
+
+    function replayFlash() {
+      if (currentSpellingObj) flashCurrentWord();
+    }
+
+    function speakSpellingWord() {
+      if (currentSpellingObj) speakText(currentSpellingObj.word);
+    }
+
+    function checkSpelling(e) {
+      e.preventDefault();
+      if (!currentSpellingObj) return;
+      const input = document.getElementById('spell-input');
+      const typed = input.value.trim().toLowerCase();
+      const target = currentSpellingObj.word.toLowerCase();
+      if (!typed) return;
+
+      spellTried += 1;
+      const fb = document.getElementById('spell-feedback');
+
+      if (typed === target) {
+        spellCorrect += 1;
+        addPoints(15);
+        fb.innerHTML = `<div class="px-4 py-2.5 rounded-2xl bg-emerald-100 text-emerald-800 font-bold text-sm sm:text-base">
+          🎉 Spot on! <strong>${currentSpellingObj.word}</strong> is 100% correct! (+15 pts)
+        </div>`;
+        input.disabled = true;
+        document.getElementById('spell-submit-btn').disabled = true;
+      } else {
+        resetStreak();
+        // Letter-by-letter comparison
+        let diffHtml = '';
+        for (let i = 0; i < target.length; i++) {
+          const ok = typed[i] === target[i];
+          diffHtml += `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded-md font-mono text-lg ${ok ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900 underline'}">${target[i]}</span>`;
+        }
+        fb.innerHTML = `<div class="px-4 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-sm">
+          <div class="mb-1">Almost! You wrote "<strong>${typed}</strong>". Correct spelling:</div>
+          <div>${diffHtml}</div>
+        </div>`;
+      }
+
+      document.getElementById('spell-correct').textContent = spellCorrect;
+      document.getElementById('spell-tried').textContent = spellTried;
+    }
+
+    // ==================== TAB 4: SPEAKING EVALUATION GUIDE ====================
+    const rcqtQuestions = [
+      { mod: 'Module 3 • Week 1', q: 'How can people work out disagreements?', starter: 'People can work out disagreements by listening to each other, talking calmly, and compromising.' },
+      { mod: 'Module 3 • Week 1', q: 'What does it mean when people say, "Let\'s meet in the middle?"', starter: 'It means both people give up a little bit so they can agree on a fair solution.' },
+      { mod: 'Module 3 • Week 1', q: 'Have you hurt your friend\'s feelings before? How did you become friends again?', starter: 'Yes, I hurt my friend\'s feelings when ___. I said I was sorry and we played together again.' },
+      { mod: 'Module 3 • Week 2', q: 'What do people do when conflicts make them angry?', starter: 'When conflicts make people angry, they might shout, frown, or walk away.' },
+      { mod: 'Module 3 • Week 2', q: 'Why is it important to cool down when you feel angry?', starter: 'It is important to cool down so we do not say mean words or hurt someone\'s feelings.' },
+      { mod: 'Module 3 • Week 2', q: 'What can people do to solve a conflict after they have calmed down?', starter: 'After calming down, people can take turns talking, listen carefully, and find a fair solution.' },
+      { mod: 'Module 4 • Week 1', q: 'What lessons can we learn from characters in stories?', starter: 'We can learn to be kind, honest, brave, and to never give up.' },
+      { mod: 'Module 4 • Week 1', q: 'Who are two of your favorite storybook characters? What do you like about them?', starter: 'My two favorite characters are ___ and ___. I like them because they are clever and funny.' },
+      { mod: 'Module 4 • Week 1', q: 'How can you find the right book?', starter: 'I can find the right book by looking at the cover, reading the title, and checking the pictures.' },
+      { mod: 'Module 4 • Week 2', q: 'How do fables teach us lessons?', starter: 'Fables teach us lessons by showing what happens when characters make good or foolish choices.' },
+      { mod: 'Module 4 • Week 2', q: 'What\'s your favorite fable? What\'s the lesson you can learn?', starter: 'My favorite fable is The Tortoise and the Hare. The lesson is slow and steady wins the race.' },
+      { mod: 'Module 4 • Week 2', q: 'Were you ever mean to someone by accident? What happened? Did you apologize?', starter: 'Yes, once I accidentally ___. I apologized right away and asked if they were okay.' }
+    ];
+
+    const storyCards = [
+      {
+        title: 'The Best Name (Read Aloud Practice)',
+        badge: 'PDF Pages 13–14',
+        excerpt: '"We just got a dog. He is so lovable! He has a very sweet face and a shiny red coat. The only problem is what to name him."',
+        prompts: [
+          '<strong>Characters:</strong> The characters are Mom, Dad, Sam, the narrator (I), and the new dog.',
+          '<strong>Problem:</strong> The family cannot agree on what to name their new puppy.',
+          '<strong>Why Rolf?</strong> Dad wants to name him Rolf because that is how his bark sounds.',
+          '<strong>Point of View:</strong> First-person point of view (clue words: <em>We, My, I</em>).',
+          '<strong>Adjectives:</strong> lovable, sweet, shiny, red.',
+          '<strong>Setting:</strong> At the family\'s home in the dining room.'
+        ]
+      },
+      {
+        title: 'Big Red Lollipop (Module 3 myBook)',
+        badge: 'PDF Page 15',
+        excerpt: 'by Rukhsana Khan • illustrated by Sophie Blackall',
+        prompts: [
+          '<strong>Title:</strong> The title of the story is <em>Big Red Lollipop</em>.',
+          '<strong>Characters:</strong> The characters are Rubina, Sana, and Ami (Mom).',
+          '<strong>Problem:</strong> The problem is that Sana ate Rubina\'s big red lollipop from the fridge.',
+          '<strong>Point of View:</strong> The point of view is first-person (clue words: <em>I, me, my</em>).'
+        ]
+      },
+      {
+        title: 'Working with Others (Module 3 myBook)',
+        badge: 'PDF Page 16',
+        excerpt: 'by Robin Nelson • "Compromise means both sides must give up something to solve conflicts."',
+        prompts: [
+          '<strong>Genre:</strong> The genre of the text is informational text.',
+          '<strong>Compromise:</strong> Compromise means both sides must give up something to solve conflicts.',
+          '<strong>Central Idea:</strong> The central idea is how people can work together and solve conflicts fairly.'
+        ]
+      },
+      {
+        title: 'Goldilocks and the Three Dinosaurs (Module 4)',
+        badge: 'PDF Page 17',
+        excerpt: 'As Retold by Mo Willems • "As quickly as she could, she ran to the back door and got out of there!"',
+        prompts: [
+          '<strong>Genre:</strong> a. fairytale (fractured fairytale).',
+          '<strong>Adjective:</strong> One adjective is <em>back</em> (or <em>hot, chocolate, tall</em>).',
+          '<strong>Point of View:</strong> The point of view is third-person (clue word: <em>she</em>).',
+          '<strong>Lesson:</strong> The lesson is not to go into strangers\' houses without permission!'
+        ]
+      },
+      {
+        title: 'How to Read a Story (Module 4 myBook)',
+        badge: 'PDF Page 18',
+        excerpt: 'by Kate Messner • Step 9: "When you get to the exciting parts, make your voice sound exciting, too."',
+        prompts: [
+          '<strong>Genre:</strong> c. procedural text (gives steps on how to do something).',
+          '<strong>Adjective:</strong> One adjective is <em>exciting</em> (or <em>scared, metal</em>).',
+          '<strong>One Step:</strong> One step in the story is to make your voice sound exciting at the exciting parts.'
+        ]
+      },
+      {
+        title: 'Hollywood Chicken (Module 4 myBook)',
+        badge: 'PDF Page 19',
+        excerpt: 'by Lisa Fleming • "Two years later... They want to give you a star on the Hollywood Chicken Walk of Fame!"',
+        prompts: [
+          '<strong>Setting Change:</strong> The setting changed on this page because it is now <em>two years later</em>.',
+          '<strong>Point of View:</strong> The point of view is third-person.',
+          '<strong>Opinion:</strong> I believe Slim will get a star because he works hard and never gives up on his dream.'
+        ]
+      }
+    ];
+
+    function renderRCQT() {
+      const container = document.getElementById('rcqt-container');
+      container.innerHTML = rcqtQuestions.map((item, i) => `
+        <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-100 cursor-pointer hover:border-blue-300 transition" onclick="toggleSample(${i})">
+          <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">${item.mod}</span>
+          <p class="font-bold text-slate-800 mt-2 text-sm sm:text-base">${i + 1}. ${item.q}</p>
+          <div id="rcqt-ans-${i}" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-semibold text-emerald-900">
+            <strong>💡 Sample Complete Sentence:</strong> ${item.starter}
+          </div>
+          <p class="text-xs text-blue-600 font-bold mt-2">Tap to show/hide sample answer 👇</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleSample(i) {
+      document.getElementById(`rcqt-ans-${i}`).classList.toggle('hidden');
+    }
+
+    function renderStoryCards() {
+      const container = document.getElementById('story-cards-container');
+      container.innerHTML = storyCards.map(card => `
+        <div class="p-4 rounded-2xl bg-white border-2 border-emerald-100 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="font-bold text-emerald-900 text-base">${card.title}</h4>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 whitespace-nowrap">${card.badge}</span>
+          </div>
+          <p class="text-xs italic text-slate-500 bg-slate-50 p-2.5 rounded-xl mb-3">${card.excerpt}</p>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 font-semibold">
+            ${card.prompts.map(p => `<li class="flex gap-2"><span>•</span><span>${p}</span></li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    // ==================== INITIALIZE APP ====================
+    window.onload = function () {
+      renderGrammar();
+      renderCard();
+      renderRCQT();
+      renderStoryCards();
+    };
+  </script>
+</body>
+</html>
